@@ -178,8 +178,8 @@ def main():
     menus = {"A": menu_a, "B": menu_b, "C": menu_c, "D": menu_d}
     while True:
         try:
-            label = f"{active_uid} - {a.users[active_uid].name}" if active_uid in a.users else "None"
-            ch = input(f"\n=== BudgetBuddy ({label}) | A.Income B.Expenses C.Analytics D.Reports Q.Quit: ").strip().upper()
+            label = f"{active_uid} - {a.users[active_uid].name}" if active_uid in a.users else "No active user"
+            ch = input(f"\n=== BudgetBuddy ({label}) | A.Income/pick user B.Expenses C.Analytics D.Reports Q.Quit: ").strip().upper()
             if ch in menus: menus[ch]()
             elif ch == "Q": save(); print("Saved. Goodbye!"); return
         except (KeyboardInterrupt, EOFError):
