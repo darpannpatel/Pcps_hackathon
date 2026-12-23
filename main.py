@@ -136,17 +136,17 @@ def menu_c():
         if not need_user(): continue
         inc, exp = [i.to_dict() for i in a.mine(active_uid)], [e.to_dict() for e in my_expenses()]
         if ch == "1":
-            for i, (k, v) in enumerate(c.top_categories(exp), 1): print(f"  {i}. {k}: Rs {v:,.2f}")
+            print(c.format_top_categories(exp))
         elif ch == "2":
-            for m, v in c.monthly_totals(exp).items(): print(f"  {m}: Rs {v:,.2f}")
+            print(c.format_monthly_totals(exp))
         elif ch == "3":
-            print(f"  Savings: Rs {c.savings(inc, exp):,.2f}")
+            print(c.format_savings(inc, exp))
         elif ch == "4":
-            for t in c.highest_expenses(exp): print(f"  [{t['expense_id']}] {t['date']} | {t['description']} | Rs {t['amount']:,.2f}")
+            print(c.format_highest_expenses(exp))
         elif ch == "5":
-            m = ask_month(); print(f"  Avg Daily ({m}): Rs {c.average_daily(exp, m):,.2f}")
+            print(c.format_average_daily(exp, ask_month()))
         elif ch == "6":
-            r = c.compare(inc, exp); print(f"  Income Rs {r['income']:,.2f} vs Expense Rs {r['expense']:,.2f} -> {r['status']}")
+            print(c.format_comparison(inc, exp))
         elif ch == "7":
             c.show_analytics(inc, exp, ask_month())
 
