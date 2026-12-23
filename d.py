@@ -8,7 +8,7 @@ from pathlib import Path
 try:
     import c as analytics
 except ImportError:
-    from my import c as analytics
+    from . import c as analytics
 
 DATA_DIR = Path(__file__).parent / "data"
 REPORTS_DIR = Path(__file__).parent / "reports"
@@ -172,7 +172,7 @@ if __name__ == "__main__":
     try:
         from b import ExpenseManager
     except ImportError:
-        from my.b import ExpenseManager
+        from b import ExpenseManager
     demo_dir, demo_reports = Path(__file__).parent / "demo_data", Path(__file__).parent / "demo_reports"
     demo_inc = [{"user_id": "U1", "income_id": "I1", "source": "Salary", "date": "01/12/2026", "amount": 50000}]
     mgr = ExpenseManager()
