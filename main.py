@@ -1,4 +1,4 @@
-"""BudgetBuddy CLI - connects a.py, b.py, c.py, and d.py."""
+
 
 from datetime import date, datetime
 
@@ -135,20 +135,63 @@ def menu_c():
         if ch == "0": return
         if not need_user(): continue
         inc, exp = [i.to_dict() for i in a.mine(active_uid)], [e.to_dict() for e in my_expenses()]
+        graph_dir = REPORTS_DIR / "graphs"
+        prefix = f"user_{active_uid}"
+        label = f"{active_uid} - {a.users[active_uid].name}"
         if ch == "1":
             print(c.format_top_categories(exp))
+            path = c.plot_top_categories(exp, output_dir=graph_dir, prefix=prefix, label=label, show=True)
+            if path: print(f"  Graph saved to {path}")
         elif ch == "2":
             print(c.format_monthly_totals(exp))
+            path = c.plot_monthly_totals(exp, output_dir=graph_dir, prefix=prefix, label=label, show=True)
+            if path: print(f"  Graph saved to {path}")
         elif ch == "3":
             print(c.format_savings(inc, exp))
+            path = c.plot_savings(inc, exp, output_dir=graph_dir, prefix=prefix, label=label, show=True)
+            if path: print(f"  Graph saved to {path}")
+            if input("\nGet investment recommendations (FD, SIP, Stocks, etc.)? [y/N]: ").strip().lower() in ("y", "yes"):
+                saved = c.savings(inc, exp)
+                earned = c.total(inc)
+                rate = (saved / earned * 100) if earned > 0 else None
+                if saved <= 0:
+                    print(f"  Current savings are Rs {saved:,.2f}. Build a positive surplus before investing.")
+                    raw_amt = input("  Enter a hypothetical amount to project (Enter to skip): ").strip()
+                    if not raw_amt:
+                        continue
+                    try:
+                        saved = round(float(raw_amt), 2)
+                        if saved <= 0: raise ValueError
+                    except ValueError:
+                        print("  Please enter a valid amount greater than zero.")
+                        continue
+                    rate = None
+                raw_yrs = input("  Projection years [5]: ").strip()
+                try:
+                    years = int(raw_yrs) if raw_yrs else 5
+                    if not 1 <= years <= 40: raise ValueError
+                except ValueError:
+                    print("  Using default 5 years (enter 1-40).")
+                    years = 5
+                rec = c.recommend_investments(saved, years=years, savings_rate=rate)
+                print(f"\n{c.format_investment_recommendations(rec)}")
+                rec_path = c.plot_investment_projection(rec, output_dir=graph_dir, prefix=prefix, label=label, show=True)
+                if rec_path: print(f"  Graph saved to {rec_path}")
         elif ch == "4":
             print(c.format_highest_expenses(exp))
+            path = c.plot_highest_expenses(exp, output_dir=graph_dir, prefix=prefix, label=label, show=True)
+            if path: print(f"  Graph saved to {path}")
         elif ch == "5":
-            print(c.format_average_daily(exp, ask_month()))
+            m = ask_month()
+            print(c.format_average_daily(exp, m))
+            path = c.plot_average_daily(exp, m, output_dir=graph_dir, prefix=prefix, label=label, show=True)
+            if path: print(f"  Graph saved to {path}")
         elif ch == "6":
             print(c.format_comparison(inc, exp))
+            path = c.plot_comparison(inc, exp, output_dir=graph_dir, prefix=prefix, label=label, show=True)
+            if path: print(f"  Graph saved to {path}")
         elif ch == "7":
-            c.show_analytics(inc, exp, ask_month())
+            c.show_analytics(inc, exp, ask_month(), output_dir=graph_dir, prefix=prefix, label=label, show_plot=True)
 
 
 def menu_d():
